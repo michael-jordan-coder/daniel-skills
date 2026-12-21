@@ -1,0 +1,150 @@
+/* The previews' own chrome, the same in the index and in every preview: its panels (the index's
+   sidebar of previews on the left, a preview's column of states on the right), their buttons, the
+   edge that resizes them, and a tooltip. Neutral colors of its own, never the app's tokens. */
+.chrome-panel { position: fixed; top: 0; bottom: 0; z-index: 2147483646; box-sizing: border-box; display: flex; flex-direction: column;
+  background: #f3f3f3; color: #111; font: 13px/18px system-ui, sans-serif; }
+.chrome-panel.left { left: 0; width: var(--nav-w, 200px); }
+.chrome-panel.right { right: 0; width: var(--states-w, 200px); }
+.chrome-head { flex: none; display: flex; padding: 8px 8px 0; }
+.chrome-panel.left .chrome-head { justify-content: flex-end; }
+.chrome-list { flex: 1; overflow: auto; padding: 4px 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.chrome-list a, .chrome-list button { all: unset; flex: none; box-sizing: border-box; padding: 6px 10px; border-radius: 6px; color: #555; cursor: default;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chrome-list a:hover, .chrome-list button:hover { background: rgba(0,0,0,.06); color: #111; }
+.chrome-list a.on, .chrome-list button.on { background: #0a64d8; color: #fff; }
+.chrome-list .chrome-group { display: flex; align-items: center; gap: 4px; padding: 10px 10px 4px 4px; font-size: 13px; color: #888; }
+.chrome-list .chrome-group:hover { background: none; color: #111; }
+.chrome-chevron { display: grid; place-items: center; width: 12px; transition: transform .12s; }
+.chrome-group.closed .chrome-chevron { transform: rotate(-90deg); }
+/* Rows keep their height and the list scrolls, however short the window. */
+.chrome-list > * { flex: none; }
+
+/* The background color picker at the top of the states panel: a swatch of the color now, which
+   opens the system's color picker. */
+.chrome-grow { flex: 1; }
+.chrome-icon.chrome-color { position: relative; width: auto; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 6px; }
+.chrome-dot { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,.5); }
+.chrome-hex { font: 12px/16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.chrome-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: default; }
+
+.chrome-icon { all: unset; box-sizing: border-box; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: #666; cursor: default; }
+.chrome-icon:hover { background: rgba(0,0,0,.06); color: #111; }
+.chrome-show { position: fixed; top: 8px; z-index: 2147483646; display: none; background: #f3f3f3; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.chrome-show.left { left: 8px; }
+.chrome-show.right { right: 8px; }
+
+.chrome-handle { position: absolute; top: 0; bottom: 0; width: 6px; cursor: col-resize; }
+.chrome-panel.left .chrome-handle { right: -3px; }
+.chrome-panel.right .chrome-handle { left: -3px; }
+.chrome-handle:hover, .previews-resizing .chrome-handle { background: rgba(10,100,216,.35); }
+.previews-resizing, .previews-resizing * { cursor: col-resize !important; user-select: none; }
+.previews-resizing iframe { pointer-events: none; }
+
+/* Hidden: the panel goes, its button to bring it back shows, and the rest takes its room. */
+.nav-hidden .chrome-panel.left, .states-hidden .chrome-panel.right { display: none; }
+.nav-hidden .chrome-show.left, .states-hidden .chrome-show.right { display: grid; }
+
+.chrome-tip { position: fixed; z-index: 2147483647; padding: 4px 8px; border-radius: 6px; background: #222; color: #fff;
+  font: 12px/16px system-ui, sans-serif; pointer-events: none; opacity: 0; transition: opacity .12s; white-space: nowrap; }
+.chrome-tip.on { opacity: 1; }
+
+@media (prefers-color-scheme: dark) {
+  .chrome-panel, .chrome-show { background: #1f1f1f; color: #eee; }
+  .chrome-show { box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+  .chrome-list a, .chrome-list button, .chrome-icon { color: #bbb; }
+  .chrome-list a:hover, .chrome-list button:hover, .chrome-icon:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .chrome-tip { background: #e8e8e8; color: #111; }
+  .chrome-list .chrome-group, .chrome-list .chrome-group:hover { background: none; }
+  .chrome-list .chrome-group { color: #888; }
+  .chrome-list .chrome-group:hover { color: #fff; }
+}
+
+/* The selected row stays filled under the pointer, in both schemes. */
+.chrome-list a.on:hover, .chrome-list button.on:hover { background: #0a64d8; color: #fff; }
+
+/* The right panel's tabs: the one open is filled. */
+.chrome-icon.sel { background: rgba(0,0,0,.06); color: #111; }
+.chrome-head[hidden], .chrome-list[hidden] { display: none; }
+.chrome-head + .chrome-head { padding-top: 4px; }
+@media (prefers-color-scheme: dark) { .chrome-icon.sel { background: rgba(255,255,255,.1); color: #fff; } }
+
+/* The design tab: the chosen element's properties, each from the app's tokens. */
+.design { position: relative; flex: 1; overflow: auto; padding: 0 0 12px; }
+.design-empty { flex: 1; }
+.design-actions { display: flex; gap: 2px; }
+#design-actions-slot { display: contents; }
+#design-actions-slot[hidden] { display: none; }
+.design-section { padding: 8px 12px 12px; border-top: 1px solid rgba(0,0,0,.06); }
+.design-section:first-of-type { border-top: 0; }
+.design-section h4 { margin: 0; height: 28px; display: flex; align-items: center; font: 500 11px/16px system-ui, sans-serif; color: inherit; }
+.design-rows { display: grid; gap: 8px; }
+.design-rows.two { grid-template-columns: 1fr 1fr; }
+.design-row { position: relative; min-width: 0; }
+.design-field { all: unset; box-sizing: border-box; width: 100%; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 6px; background: #fff; font: 11px/16px system-ui, sans-serif; color: #111; cursor: default; }
+.design-field.open { box-shadow: inset 0 0 0 1px #0a64d8; }
+.design-icon { display: grid; place-items: center; color: #999; flex: none; }
+.design-swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: block; }
+.design-token { height: 20px; display: inline-flex; align-items: center; padding: 0 6px; border-radius: 4px; background: #f0f0f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.design-value { font: 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.design-menu { position: absolute; z-index: 3; top: 32px; left: 0; width: max(100%, 184px); max-height: 280px; overflow: auto; box-sizing: border-box; padding: 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.08); }
+.design-rows.two .design-row:nth-child(2) .design-menu { left: auto; right: 0; }
+.design-option { all: unset; box-sizing: border-box; width: 100%; height: 28px; display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 0 8px; border-radius: 6px; font: 11px/16px system-ui, sans-serif; color: #111; cursor: default; }
+.design-option:hover { background: rgba(0,0,0,.06); }
+.design-option.on { background: #0a64d8; color: #fff; }
+.design-option-value { font: 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; color: #888; }
+.design-option.on .design-option-value { color: rgba(255,255,255,.8); }
+.design-sample { display: grid; place-items: center; }
+.design-none { padding: 6px 8px; font: 11px/16px system-ui, sans-serif; color: #888; }
+
+/* On the stage: the element under the pointer, and the chosen one with its name above and size below. */
+/* The chosen element: a 2px line, with a thin white halo so it reads on blue and dark alike. */
+.design-overlay { position: fixed; z-index: 2147483645; pointer-events: none; box-shadow: 0 0 0 2px #0a64d8, 0 0 0 3px rgba(255,255,255,.7); }
+.design-overlay[hidden] { display: none; }
+#design-hover { box-shadow: 0 0 0 1.5px #0a64d8; }
+.design-name { position: absolute; left: -2px; top: -22px; font: 500 11px/16px system-ui, sans-serif; color: #fff; background: #0a64d8; padding: 0 5px; border-radius: 4px; white-space: nowrap; }
+.design-size { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); height: 16px; padding: 0 4px; border-radius: 4px; background: #0a64d8; color: #fff; font: 11px/16px system-ui, sans-serif; white-space: nowrap; }
+
+@media (prefers-color-scheme: dark) {
+  .design-section { border-top-color: rgba(255,255,255,.08); }
+  .design-field { background: #2a2a2a; color: #eee; }
+  .design-token { background: #3a3a3a; }
+  .design-menu { background: #2a2a2a; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 4px 12px rgba(0,0,0,.3); }
+  .design-option { color: #eee; }
+  .design-option:hover { background: rgba(255,255,255,.08); }
+}
+
+/* The frame background's swatch: a small framed square, empty until a color is picked. */
+.chrome-frame-dot { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,.6); }
+.design-state { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.design-states { width: 100%; max-height: 360px; }
+.design-states .design-option { grid-template-columns: 0 1fr 0; }
+.design-group { padding: 8px 8px 2px; font: 11px/16px system-ui, sans-serif; color: #888; }
+/* A component's props, as Figma shows an instance's: the prop's name, and its value to switch. */
+.design-props { display: grid; gap: 8px; }
+.design-prop { display: grid; grid-template-columns: 72px 1fr; gap: 8px; align-items: center; }
+.design-prop-name { font: 11px/16px system-ui, sans-serif; color: #888; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.design-input { font: 11px/16px system-ui, sans-serif; outline: none; }
+.design-input:focus { box-shadow: inset 0 0 0 1px #0a64d8; }
+.design-switch { all: unset; width: 28px; height: 16px; border-radius: 8px; background: rgba(128,128,128,.35); position: relative; cursor: default; }
+.design-switch span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .12s; }
+.design-switch.on { background: #0a64d8; }
+.design-switch.on span { left: 14px; }
+.design-rows.two .design-menu { width: calc(200% + 8px); }
+.design-option > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Alignment, as Figma's: a 3x3 box where the children sit, and which way they run. */
+.design-flow { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; }
+.design-align { display: grid; grid-template-columns: repeat(3, 20px); grid-template-rows: repeat(3, 20px); padding: 4px; border-radius: 6px; background: #fff; }
+.design-align-cell { all: unset; display: grid; place-items: center; cursor: default; border-radius: 4px; }
+.design-align-cell span { width: 3px; height: 3px; border-radius: 50%; background: rgba(128,128,128,.55); }
+.design-align-cell:hover span { width: 6px; height: 6px; border-radius: 2px; background: rgba(10,100,216,.5); }
+.design-align-cell.on span { width: 8px; height: 8px; border-radius: 2px; background: #0a64d8; }
+.design-direction { display: flex; gap: 2px; }
+.design-text-align { margin-top: 8px; }
+@media (prefers-color-scheme: dark) { .design-align { background: #2a2a2a; } }
+/* Width and height: the number, and Fixed, Hug or Fill beside it. */
+.design-sizes { margin-bottom: 8px; }
+.design-dim { padding-right: 2px; gap: 4px; }
+.design-axis { color: #999; width: 10px; flex: none; font: 11px/16px system-ui, sans-serif; }
+.design-size-input { all: unset; min-width: 0; flex: 1; font: 11px/16px system-ui, sans-serif; }
+.design-mode { all: unset; display: flex; align-items: center; gap: 0; height: 22px; padding: 0 2px 0 6px; border-radius: 4px; color: #888; font: 11px/16px system-ui, sans-serif; cursor: default; }
+.design-mode:hover { background: rgba(128,128,128,.14); color: inherit; }

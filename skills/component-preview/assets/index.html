@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Every preview in this folder in one page: a sidebar with each component, and the chosen one's
+     preview beside it (preview.html?p=<Name>), as it is, its states column and all. The sidebar
+     hides, comes back and resizes (chrome.js). A new <Name>.preview.jsx here shows up by itself.
+     Dev server only: open /previews/. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Previews</title>
+    <link rel="stylesheet" href="./chrome.css" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body { background: #f3f3f3; }
+      iframe { position: fixed; top: 0; bottom: 0; right: 0; left: var(--nav-w, 200px); width: calc(100% - var(--nav-w, 200px)); height: 100%; border: 0; }
+      .nav-hidden iframe { left: 0; width: 100%; }
+      @media (prefers-color-scheme: dark) { body { background: #1f1f1f; } }
+    </style>
+  </head>
+  <body>
+    <aside class="chrome-panel left">
+      <div class="chrome-head"><button class="chrome-icon" id="hide" data-chrome-tip="Hide Previews" aria-label="Hide Previews"></button></div>
+      <nav class="chrome-list"></nav>
+      <div class="chrome-handle" data-chrome-tip="Drag to resize, double-click to reset"></div>
+    </aside>
+    <button class="chrome-icon chrome-show left" id="show" data-chrome-tip="Show Previews" aria-label="Show Previews"></button>
+    <iframe title="Preview"></iframe>
+    <script type="module">
+      import { panel, installTips, panelIcon } from "./chrome.js";
+
+      document.querySelector("#hide").innerHTML = panelIcon("left");
+      document.querySelector("#show").innerHTML = panelIcon("left");
+      panel({ key: "nav", side: "left", handle: document.querySelector(".chrome-handle"), hide: document.querySelector("#hide"), show: document.querySelector("#show"), initial: 200 });
+      installTips();
+
+      // The previews are the *.preview.jsx files in this folder, found by the dev server. Each is
+      // listed by the component file it shows, its `source`: "src/components/Button.jsx". A file with
+      // more than one previewed component adds the component's name after the path.
+      const files = {
+        ...import.meta.glob("./*.preview.jsx", { query: "?raw", import: "default", eager: true }),
+        ...import.meta.glob("./*.preview.tsx", { query: "?raw", import: "default", eager: true }),
+      };
+      const entries = Object.entries(files).map(([path, text]) => {
+        const id = path.slice(2).replace(/\.preview\.[jt]sx$/, "");
+        const source = text.match(/export const source = "([^"]+)"/)?.[1];
+        if (!source) return { id, name: id, tip: id };
+        const [first, ...rest] = source.split(/,\s*/);
+        const [file, part] = first.split(/\s+/);
+        const base = file.split("/").pop();
+        return { id, name: part ? `${base} · ${part}` : base, tip: [first, ...rest].join(", ") };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+      const nav = document.querySelector(".chrome-list");
+      const frame = document.querySelector("iframe");
+
+      const show = (id) => {
+        frame.src = `preview.html?p=${encodeURIComponent(id)}`;
+        for (const a of nav.children) a.classList.toggle("on", a.dataset.id === id);
+        history.replaceState(null, "", `#${id}`);
+      };
+      for (const { id, name, tip } of entries) {
+        const a = Object.assign(document.createElement("a"), { href: `preview.html?p=${encodeURIComponent(id)}`, textContent: name });
+        a.dataset.id = id;
+        a.dataset.chromeTip = tip;
+        a.onclick = (e) => { e.preventDefault(); show(id); };
+        nav.append(a);
+      }
+      const asked = decodeURIComponent(location.hash.slice(1));
+      show(entries.some((e) => e.id === asked) ? asked : entries[0]?.id);
+    </script>
+  </body>
+</html>
