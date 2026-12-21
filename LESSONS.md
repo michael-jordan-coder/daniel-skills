@@ -1,3 +1,3 @@
 # Lessons
 
-- A local recording served with `python3 -m http.server` gave 313 "captured" frames in 0 seconds, all frame 0. That server ignores HTTP range requests, so Chrome cannot seek the video. Use a range-aware server (`npx http-server`) or load the file as a blob URL. A capture that finishes impossibly fast means seeking failed.
+- Homebrew's `ffmpeg` can come without the `drawtext` filter, so it cannot write timestamps on frames. `scripts/sheets.py` only decodes with ffmpeg and draws the sheet and its times with Pillow.
